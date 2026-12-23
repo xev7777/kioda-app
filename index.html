@@ -45,12 +45,11 @@
             transition: all 0.2s ease;
         }
         .btn-ghost:active { background: rgba(16, 185, 129, 0.2); }
-        .btn-close {
-            background: rgba(239, 68, 68, 0.15);
-            border: 1px solid rgba(239, 68, 68, 0.3);
+        .btn-test {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
             transition: all 0.2s ease;
         }
-        .btn-close:active { background: rgba(239, 68, 68, 0.25); }
+        .btn-test:active { transform: scale(0.97); opacity: 0.9; }
         
         .fade-in { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes fadeIn { 
@@ -108,6 +107,11 @@
             <button onclick="startCreateFlow()" class="btn-primary w-full py-4 rounded-2xl font-bold text-lg shadow-lg flex items-center justify-center gap-2">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                 Создать оффер
+            </button>
+
+            <!-- ТЕСТОВАЯ КНОПКА -->
+            <button onclick="testSendData()" class="btn-test w-full py-3 rounded-2xl font-bold text-sm shadow-lg flex items-center justify-center gap-2">
+                🧪 ТЕСТ: Отправить фиксированные данные
             </button>
 
             <div class="glass rounded-2xl p-5 space-y-3">
@@ -190,7 +194,6 @@
                 <p class="text-gray-400 text-sm mt-2">Скопируйте код и отправьте его</p>
             </div>
 
-            <!-- Fake Offer Card Preview -->
             <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-green-500"></div>
                 <div class="flex justify-between items-start mb-4">
@@ -272,6 +275,9 @@
         tg.setHeaderColor('#0a0f0a');
         tg.setBackgroundColor('#0a0f0a');
 
+        console.log('=== Web App initialized ===');
+        console.log('tg.initDataUnsafe:', tg.initDataUnsafe);
+
         let offerData = { link: '', price: '', timer: '' };
 
         function nav(viewId) {
@@ -296,6 +302,7 @@
 
         function goToStep2() {
             const link = document.getElementById('input-link').value.trim();
+            console.log('Link entered:', link);
             if (!link || (!link.includes('t.me/') && !link.includes('telegram.me/'))) {
                 tg.showAlert('Введите корректную ссылку на NFT (например: t.me/nft/Name-123)');
                 return;
@@ -306,6 +313,7 @@
 
         function goToStep3() {
             const price = document.getElementById('input-price').value.trim();
+            console.log('Price entered:', price);
             if (!price || isNaN(price) || parseInt(price) <= 0) {
                 tg.showAlert('Введите корректную цену в звёздах (число)');
                 return;
@@ -316,29 +324,46 @@
 
         function submitOffer() {
             const timerRaw = document.getElementById('input-timer').value.trim().toLowerCase();
+            console.log('Timer entered:', timerRaw);
             
-            // Надёжный парсинг таймера
-            const numMatch = timerRaw.match(/^(\d+)/);
-            const unitMatch = timerRaw.match(/([hmd])\s*$/);
+            // Простой парсинг: ищем число и букву
+            const match = timerRaw.match(/(\d+)\s*([hmd])/);
             
-            if (!numMatch || !unitMatch) {
+            if (!match) {
                 tg.showAlert('Неверный формат таймера. Используйте 30m, 24h или 2d');
                 return;
             }
             
-            const num = parseInt(numMatch[1]);
-            const unit = unitMatch[1];
+            const num = parseInt(match[1]);
+            const unit = match[2];
             offerData.timer = num + unit;
+            
+            console.log('Parsed timer:', offerData.timer);
+            console.log('Final offer data:', offerData);
 
             tg.HapticFeedback.impactOccurred('medium');
-            tg.MainButton.showProgress();
 
             // Отправка данных боту
-            tg.sendData(JSON.stringify({
+            const jsonData = JSON.stringify({
                 link: offerData.link,
                 price: offerData.price,
                 timer: offerData.timer
-            }));
+            });
+            
+            console.log('Sending data:', jsonData);
+            tg.sendData(jsonData);
+        }
+
+        // ТЕСТОВАЯ ФУНКЦИЯ
+        function testSendData() {
+            console.log('=== TEST: Sending fixed data ===');
+            const testData = JSON.stringify({
+                link: 't.me/nft/TestGift-12345',
+                price: '100',
+                timer: '1h'
+            });
+            console.log('Test data:', testData);
+            tg.sendData(testData);
         }
 
         function copyCode() {
