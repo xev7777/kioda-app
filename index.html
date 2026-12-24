@@ -4,351 +4,406 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Kioda Offer Manager</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background: linear-gradient(135deg, #0a0f0a 0%, #0d1f0d 50%, #0a150a 100%);
-            color: #ffffff; 
-            -webkit-tap-highlight-color: transparent;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #050a05;
+            color: #e8fff0;
             min-height: 100vh;
+            padding: 16px;
+            -webkit-tap-highlight-color: transparent;
         }
-        .glass { 
-            background: rgba(16, 185, 129, 0.08); 
-            backdrop-filter: blur(12px); 
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(16, 185, 129, 0.15); 
+        .glow {
+            position: fixed; inset: 0; pointer-events: none;
+            background:
+                radial-gradient(600px circle at 20% 0%, rgba(16,185,129,.18), transparent 60%),
+                radial-gradient(500px circle at 90% 100%, rgba(5,150,105,.15), transparent 60%);
         }
-        .glass-card {
-            background: linear-gradient(145deg, rgba(13, 31, 13, 0.95), rgba(10, 21, 10, 0.98));
-            border: 1px solid rgba(16, 185, 129, 0.2);
-            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.15);
+        .wrap { position: relative; max-width: 480px; margin: 0 auto; }
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 14px; margin-bottom: 18px;
+            background: rgba(16,185,129,.08);
+            border: 1px solid rgba(16,185,129,.18);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
         }
-        .btn-primary { 
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .3px; }
+        .logo-mark {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; color: #001a10; font-weight: 900;
+            box-shadow: 0 0 18px rgba(16,185,129,.5);
         }
-        .btn-primary:active { transform: scale(0.97); opacity: 0.9; }
-        .btn-star { 
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); 
-            color: #000; 
-            font-weight: 600;
-            transition: all 0.2s ease;
+        .bal { display: flex; align-items: center; gap: 6px; font-weight: 800; color: #34d399; }
+        .bal .star { color: #fbbf24; }
+
+        .card {
+            background: linear-gradient(145deg, rgba(13,31,13,.95), rgba(5,12,5,.98));
+            border: 1px solid rgba(16,185,129,.2);
+            border-radius: 20px;
+            padding: 22px 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 40px rgba(16,185,129,.08);
+            margin-bottom: 16px;
         }
-        .btn-star:active { transform: scale(0.97); opacity: 0.9; }
+        .center { text-align: center; }
+        .title { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: #6ee7b7; opacity: .8; margin-bottom: 8px; }
+        .big-num {
+            font-size: 56px; font-weight: 900; line-height: 1;
+            background: linear-gradient(180deg, #a7f3d0, #10b981);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            text-shadow: 0 0 30px rgba(16,185,129,.35);
+            margin-bottom: 18px;
+        }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        button {
+            font-family: inherit; cursor: pointer; border: none; outline: none;
+            transition: transform .12s ease, opacity .12s ease, box-shadow .12s ease;
+        }
+        button:active { transform: scale(.97); opacity: .9; }
+
+        .btn {
+            width: 100%; padding: 14px; border-radius: 14px;
+            font-size: 15px; font-weight: 700;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #001a10;
+            box-shadow: 0 6px 20px rgba(16,185,129,.35);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #1a1000;
+            box-shadow: 0 6px 20px rgba(251,191,36,.25);
+        }
         .btn-ghost {
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.2);
-            transition: all 0.2s ease;
+            background: rgba(16,185,129,.1);
+            border: 1px solid rgba(16,185,129,.25);
+            color: #6ee7b7;
         }
-        .btn-ghost:active { background: rgba(16, 185, 129, 0.2); }
-        
-        .fade-in { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes fadeIn { 
-            from { opacity: 0; transform: translateY(12px); } 
-            to { opacity: 1; transform: translateY(0); } 
+        .btn-red {
+            background: rgba(239,68,68,.12);
+            border: 1px solid rgba(239,68,68,.3);
+            color: #fca5a5;
         }
-        .hidden-view { display: none; }
-        
-        .glow-text {
-            text-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        .btn-big {
+            padding: 16px; font-size: 16px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
         }
-        .input-field {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(16, 185, 129, 0.2);
-            transition: all 0.2s ease;
+
+        label { display: block; font-size: 13px; color: #6ee7b7; margin: 4px 0 8px; }
+        input {
+            width: 100%; padding: 14px;
+            background: rgba(0,0,0,.4);
+            border: 1px solid rgba(16,185,129,.22);
+            border-radius: 12px;
+            color: #e8fff0; font-size: 16px; outline: none;
+            transition: border-color .2s, box-shadow .2s;
         }
-        .input-field:focus {
-            border-color: rgba(16, 185, 129, 0.5);
-            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        input:focus { border-color: rgba(16,185,129,.6); box-shadow: 0 0 15px rgba(16,185,129,.2); }
+        input::placeholder { color: #4b6b5b; }
+        .hint { font-size: 12px; color: #5b7d6c; margin-top: 8px; line-height: 1.4; }
+
+        .preview {
+            background: rgba(0,0,0,.3);
+            border: 1px solid rgba(16,185,129,.25);
+            border-radius: 14px;
+            padding: 14px; margin-bottom: 14px;
         }
-        
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .preview-top {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            padding-bottom: 12px; border-bottom: 1px solid rgba(16,185,129,.15);
+            margin-bottom: 12px;
+        }
+        .preview-name { font-weight: 800; font-size: 15px; color: #fff; }
+        .preview-label { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #6ee7b7; opacity: .7; margin-bottom: 4px; }
+        .price-pill {
+            background: rgba(251,191,36,.12);
+            border: 1px solid rgba(251,191,36,.3);
+            color: #fbbf24; font-weight: 800;
+            padding: 6px 12px; border-radius: 10px; font-size: 14px; white-space: nowrap;
+        }
+        .preview-bottom { display: flex; justify-content: space-between; font-size: 13px; color: #9ad6b6; }
+        .code-box {
+            background: rgba(0,0,0,.45);
+            border: 1px solid rgba(16,185,129,.3);
+            border-radius: 14px; padding: 14px;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .code-label { font-size: 12px; color: #6ee7b7; opacity: .8; margin-bottom: 4px; }
+        .code-value {
+            font-family: 'SF Mono', Menlo, monospace;
+            font-size: 26px; font-weight: 900; letter-spacing: 4px;
+            color: #34d399;
+            text-shadow: 0 0 20px rgba(52,211,153,.4);
+        }
+        .btn-copy {
+            padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+            background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.3); color: #6ee7b7;
+        }
+
+        .back {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 12px; border-radius: 10px;
+            background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.2);
+            color: #6ee7b7; font-size: 13px; font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .step { text-align: center; font-size: 13px; color: #6ee7b7; margin-bottom: 14px; }
+        .hide { display: none; }
+        .fade { animation: fadeIn .3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .spacer { height: 12px; }
     </style>
 </head>
-<body class="antialiased flex flex-col relative overflow-x-hidden">
+<body>
+<div class="glow"></div>
+<div class="wrap">
 
-    <header class="fixed top-0 left-0 right-0 z-50 glass px-4 py-3 flex justify-between items-center">
-        <div class="flex items-center gap-2">
-            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center font-bold text-sm shadow-lg">K</div>
-            <span class="font-bold text-lg tracking-tight glow-text">Kioda</span>
+    <header>
+        <div class="logo">
+            <div class="logo-mark">K</div>
+            <span>Kioda</span>
         </div>
-        <div class="flex items-center gap-2 glass px-3 py-1.5 rounded-full">
-            <span id="header-balance" class="font-bold text-sm text-emerald-400">5</span>
-        </div>
+        <div class="bal"><span class="star">⭐</span><span id="bal">0</span></div>
     </header>
 
-    <main class="flex-1 pt-20 pb-24 px-4 w-full max-w-md mx-auto">
-        
-        <div id="view-dashboard" class="view fade-in space-y-4">
-            <div class="glass-card rounded-2xl p-6 text-center relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
-                <div class="absolute bottom-0 left-0 w-24 h-24 bg-green-500/10 rounded-full blur-3xl -ml-8 -mb-8"></div>
-                <h2 class="text-emerald-400/70 text-sm font-medium mb-2 uppercase tracking-wider">Доступно запросов</h2>
-                <div class="text-6xl font-black text-white mb-6 glow-text" id="dash-balance">5</div>
-                <div class="grid grid-cols-2 gap-3">
-                    <button onclick="nav('view-buy')" class="btn-star py-3 rounded-xl text-sm font-semibold">Купить</button>
-                    <button onclick="nav('view-free')" class="btn-ghost py-3 rounded-xl text-sm text-emerald-400 font-semibold">Бесплатно</button>
-                </div>
-            </div>
-
-            <button onclick="startCreateFlow()" class="btn-primary w-full py-4 rounded-2xl font-bold text-lg shadow-lg flex items-center justify-center gap-2">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                Создать оффер
-            </button>
-
-            <div class="glass rounded-2xl p-5 space-y-3">
-                <h3 class="font-bold text-emerald-400 flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    Быстрая справка
-                </h3>
-                <p class="text-sm text-gray-300 leading-relaxed">
-                    1. Создайте оффер в приложении<br>
-                    2. Отправьте код жертве в Telegram Business<br>
-                    3. Сообщение удалится, появится карточка<br>
-                    4. Жертва принимает → передаёт подарок → звёзды ваши
-                </p>
+    <!-- DASHBOARD -->
+    <section id="v-dash" class="view">
+        <div class="card center">
+            <div class="title">Баланс запросов</div>
+            <div class="big-num" id="dash-bal">0</div>
+            <div class="row">
+                <button class="btn btn-gold" onclick="nav('v-buy')">Купить</button>
+                <button class="btn btn-ghost" onclick="nav('v-free')">Бесплатно</button>
             </div>
         </div>
+        <button class="btn btn-primary btn-big" onclick="startCreate()">+ Создать оффер</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" onclick="nav('v-help')">Как пользоваться</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" onclick="closeApp()">Закрыть приложение</button>
+    </section>
 
-        <div id="view-create-1" class="view hidden-view fade-in space-y-4">
-            <div class="flex items-center justify-between mb-2">
-                <button onclick="nav('view-dashboard')" class="p-2 rounded-full btn-ghost">
-                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h2 class="text-xl font-bold text-emerald-400">Шаг 1/3: Ссылка</h2>
-                <div class="w-9"></div>
+    <!-- HELP -->
+    <section id="v-help" class="view hide">
+        <button class="back" onclick="nav('v-dash')">← Назад</button>
+        <div class="card">
+            <h3 style="color:#34d399; margin-bottom:10px;">Как создать оффер</h3>
+            <div class="hint" style="font-size:13px; line-height:1.6; color:#b8e6d0;">
+                1. Нажмите «+ Создать оффер».<br>
+                2. Вставьте ссылку вида <code>t.me/nft/Name-123</code>.<br>
+                3. Укажите цену в звёздах и таймер <code>30m</code>, <code>24h</code>, <code>2d</code>.<br>
+                4. Нажмите «Создать» — бот выдаст код.<br>
+                5. Отправьте код в Telegram Business чат — он удалится и появится карточка.
             </div>
-            <div class="space-y-2">
-                <label class="text-sm text-gray-400 ml-1">Ссылка на NFT подарок</label>
-                <input type="text" id="input-link" placeholder="t.me/nft/SpyAgaric-75734" 
-                    class="input-field w-full rounded-xl px-4 py-3.5 text-white placeholder-gray-500 focus:outline-none">
-                <p class="text-xs text-gray-500 ml-1">Формат: t.me/nft/... или https://t.me/nft/...</p>
-            </div>
-            <button onclick="goToStep2()" class="btn-primary w-full py-3.5 rounded-xl font-bold mt-4">Продолжить →</button>
         </div>
+    </section>
 
-        <div id="view-create-2" class="view hidden-view fade-in space-y-4">
-            <div class="flex items-center justify-between mb-2">
-                <button onclick="nav('view-create-1')" class="p-2 rounded-full btn-ghost">
-                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h2 class="text-xl font-bold text-emerald-400">Шаг 2/3: Цена</h2>
-                <div class="w-9"></div>
-            </div>
-            <div class="space-y-2">
-                <label class="text-sm text-gray-400 ml-1">Цена в звёздах</label>
-                <div class="relative">
-                    <input type="number" id="input-price" placeholder="50" 
-                        class="input-field w-full rounded-xl px-4 py-3.5 text-white placeholder-gray-500 focus:outline-none pr-12">
-                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-yellow-400 font-bold text-lg">⭐</span>
-                </div>
-            </div>
-            <button onclick="goToStep3()" class="btn-primary w-full py-3.5 rounded-xl font-bold mt-4">Продолжить →</button>
+    <!-- BUY -->
+    <section id="v-buy" class="view hide">
+        <button class="back" onclick="nav('v-dash')">← Назад</button>
+        <div class="card">
+            <h3 style="color:#fbbf24; margin-bottom:10px;">Покупка запросов</h3>
+            <p style="font-size:14px; line-height:1.5; color:#c9f0dd;">
+                Отправьте мишку (подарок) пользователю
+                <a href="https://t.me/xev00r" style="color:#34d399; text-decoration:none; font-weight:700;">@xev00r</a> — вам начислят 10 запросов.
+            </p>
+            <p class="hint">Возврат средств не предусмотрен.</p>
         </div>
+    </section>
 
-        <div id="view-create-3" class="view hidden-view fade-in space-y-4">
-            <div class="flex items-center justify-between mb-2">
-                <button onclick="nav('view-create-2')" class="p-2 rounded-full btn-ghost">
-                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h2 class="text-xl font-bold text-emerald-400">Шаг 3/3: Таймер</h2>
-                <div class="w-9"></div>
+    <!-- FREE -->
+    <section id="v-free" class="view hide">
+        <button class="back" onclick="nav('v-dash')">← Назад</button>
+        <div class="card">
+            <h3 style="color:#34d399; margin-bottom:10px;">Бесплатные запросы</h3>
+            <div class="hint" style="font-size:13px; line-height:1.6; color:#b8e6d0;">
+                1. Открой TikTok.<br>
+                2. Найди 3 видео с #ворк #скам #маммонт.<br>
+                3. Напиши под каждым: <code style="color:#34d399;">хорошие фейк офферы только у @kiodaopdbot. Бесплатные 5 запросов</code><br>
+                4. Сделай 3 скриншота.<br>
+                5. Отправь их <a href="https://t.me/oxtein" style="color:#34d399; text-decoration:none;">@oxtein</a> с подписью «бесплатные запросы».<br>
+                6. После проверки — 2 запроса.
             </div>
-            <div class="space-y-2">
-                <label class="text-sm text-gray-400 ml-1">Время действия оффера</label>
-                <input type="text" id="input-timer" placeholder="24h" 
-                    class="input-field w-full rounded-xl px-4 py-3.5 text-white placeholder-gray-500 focus:outline-none">
-                <p class="text-xs text-gray-500 ml-1">Формат: <span class="text-emerald-400">30m</span> (мин), <span class="text-emerald-400">24h</span> (час), <span class="text-emerald-400">2d</span> (дн)</p>
-            </div>
-            <p class="text-center text-sm text-emerald-400 mt-4">Нажмите кнопку внизу экрана для создания оффера</p>
         </div>
+    </section>
 
-        <div id="view-success" class="view hidden-view fade-in space-y-4">
-            <div class="text-center mb-4">
-                <div class="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-emerald-500/30">
-                    <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                </div>
-                <h2 class="text-2xl font-black text-white glow-text">Оффер создан!</h2>
-                <p class="text-gray-400 text-sm mt-2">Скопируйте код и отправьте его</p>
-            </div>
+    <!-- STEP 1: LINK -->
+    <section id="v-step1" class="view hide">
+        <button class="back" onclick="nav('v-dash')">← Назад</button>
+        <div class="step">Шаг 1/3 — ссылка</div>
+        <div class="card">
+            <label for="in-link">Ссылка на NFT-подарок</label>
+            <input id="in-link" type="text" placeholder="t.me/nft/SpyAgaric-75734" autocomplete="off">
+            <div class="hint">Можно без https:// — бот сам добавит.</div>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="goStep2()">Продолжить →</button>
+        </div>
+    </section>
 
-            <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-green-500"></div>
-                <div class="flex justify-between items-start mb-4">
+    <!-- STEP 2: PRICE -->
+    <section id="v-step2" class="view hide">
+        <button class="back" onclick="nav('v-step1')">← Назад</button>
+        <div class="step">Шаг 2/3 — цена</div>
+        <div class="card">
+            <label for="in-price">Цена в звёздах</label>
+            <input id="in-price" type="number" inputmode="numeric" placeholder="50" autocomplete="off">
+            <div class="hint">Только целое положительное число.</div>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="goStep3()">Продолжить →</button>
+        </div>
+    </section>
+
+    <!-- STEP 3: TIMER -->
+    <section id="v-step3" class="view hide">
+        <button class="back" onclick="nav('v-step2')">← Назад</button>
+        <div class="step">Шаг 3/3 — таймер</div>
+        <div class="card">
+            <label for="in-timer">Время действия</label>
+            <input id="in-timer" type="text" placeholder="24h" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <div class="hint">Формат: число + <b>m</b> / <b>h</b> / <b>d</b>. Например <b>30m</code>, <b>24h</b>, <b>2d</b>.</div>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="submitOffer()">Создать оффер</button>
+        </div>
+    </section>
+
+    <!-- SUCCESS -->
+    <section id="v-done" class="view hide">
+        <div class="card center">
+            <div class="title">Оффер создан</div>
+            <div class="preview">
+                <div class="preview-top">
                     <div>
-                        <p class="text-xs text-emerald-400/70 uppercase tracking-wider font-semibold">Предложение</p>
-                        <h3 class="font-bold text-lg text-white mt-1" id="preview-nft">SpyAgaric #75 734</h3>
+                        <div class="preview-label">Предложение</div>
+                        <div class="preview-name" id="p-name">—</div>
                     </div>
-                    <div class="bg-yellow-400/10 text-yellow-400 px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1 border border-yellow-400/20">
-                        <span id="preview-price">50</span> ⭐
-                    </div>
+                    <div class="price-pill"><span id="p-price">0</span> ⭐</div>
                 </div>
-                <div class="h-px bg-emerald-500/20 my-4"></div>
-                <div class="flex justify-between items-center">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs">👤</div>
-                        <span class="text-sm text-gray-300" id="preview-buyer">@buyer</span>
-                    </div>
-                    <span class="text-xs text-emerald-400 font-mono" id="preview-timer">23h 59m</span>
+                <div class="preview-bottom">
+                    <span id="p-buyer">@buyer</span>
+                    <span id="p-timer">—</span>
                 </div>
             </div>
-
-            <div class="glass rounded-xl p-4 flex items-center justify-between border-emerald-500/20">
+            <div class="code-box">
                 <div>
-                    <p class="text-xs text-gray-400 mb-1">Код для отправки</p>
-                    <p class="text-3xl font-mono font-black text-emerald-400 tracking-widest glow-text" id="preview-code">a7x9k2</p>
+                    <div class="code-label">Код для отправки</div>
+                    <div class="code-value" id="p-code">------</div>
                 </div>
-                <button onclick="copyCode()" class="btn-ghost px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 text-emerald-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                    Копировать
-                </button>
+                <button class="btn-copy" onclick="copyCode()">Копировать</button>
             </div>
-
-            <button onclick="closeApp()" class="w-full py-3.5 rounded-xl font-semibold text-red-400 mt-2 flex items-center justify-center gap-2 bg-red-500/10 border border-red-500/30">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                Закрыть приложение
-            </button>
+            <button class="btn btn-red" onclick="closeApp()">Закрыть приложение</button>
         </div>
+    </section>
 
-        <div id="view-buy" class="view hidden-view fade-in space-y-4">
-            <div class="flex items-center gap-3 mb-2">
-                <button onclick="nav('view-dashboard')" class="p-2 rounded-full btn-ghost">
-                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h2 class="text-xl font-bold text-emerald-400">Пополнение</h2>
-            </div>
-            <div class="glass-card rounded-2xl p-6 space-y-3">
-                <p class="text-gray-300">Для получения <b class="text-white">10 запросов</b> отправьте подарок (мишку) пользователю <a href="https://t.me/xev00r" class="text-emerald-400 underline font-semibold">@xev00r</a>.</p>
-                <p class="text-sm text-gray-500">После передачи запросы будут начислены вручную. Возврат средств не предусмотрен.</p>
-            </div>
-        </div>
+</div>
 
-        <div id="view-free" class="view hidden-view fade-in space-y-4">
-            <div class="flex items-center gap-3 mb-2">
-                <button onclick="nav('view-dashboard')" class="p-2 rounded-full btn-ghost">
-                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h2 class="text-xl font-bold text-emerald-400">Бесплатные запросы</h2>
-            </div>
-            <div class="glass-card rounded-2xl p-6 space-y-3 text-sm text-gray-300">
-                <ol class="list-decimal list-inside space-y-3 ml-1">
-                    <li>Зайдите в TikTok</li>
-                    <li>Найдите 3 видео с хештегами <span class="text-emerald-400 font-semibold">#ворк #скам #маммонт</span></li>
-                    <li>Напишите под каждым: <code class="bg-black/30 px-2 py-1 rounded text-xs text-emerald-400">хорошие фейк офферы только у @kiodaopdbot. Бесплатные 5 запросов</code></li>
-                    <li>Сделайте 3 скриншота</li>
-                    <li>Отправьте их <a href="https://t.me/oxtein" class="text-emerald-400 underline font-semibold">@oxtein</a> с подписью "бесплатные запросы"</li>
-                </ol>
-                <p class="text-xs text-gray-500 mt-4">После проверки вам выдадут <b class="text-emerald-400">2 бесплатных запроса</b></p>
-            </div>
-        </div>
-
-    </main>
-
-    <script>
-        const tg = window.Telegram.WebApp;
+<script>
+    const tg = window.Telegram.WebApp;
+    if (tg) {
         tg.ready();
         tg.expand();
-        tg.setHeaderColor('#0a0f0a');
-        tg.setBackgroundColor('#0a0f0a');
+    }
 
-        let offerData = { link: '', price: '', timer: '' };
+    let offer = { link: '', price: '', timer: '' };
+    let createdCode = '';
 
-        function nav(viewId) {
-            document.querySelectorAll('.view').forEach(el => {
-                el.classList.add('hidden-view');
-                el.classList.remove('fade-in');
-            });
-            const target = document.getElementById(viewId);
-            target.classList.remove('hidden-view');
-            void target.offsetWidth;
-            target.classList.add('fade-in');
-            window.scrollTo(0, 0);
-            
-            // Скрываем MainButton на всех экранах кроме 3-го шага
-            if (viewId !== 'view-create-3') {
-                tg.MainButton.hide();
-            }
+    function nav(id) {
+        document.querySelectorAll('.view').forEach(v => {
+            v.classList.add('hide');
+            v.classList.remove('fade');
+        });
+        const el = document.getElementById(id);
+        el.classList.remove('hide');
+        void el.offsetWidth;
+        el.classList.add('fade');
+        window.scrollTo(0, 0);
+    }
+
+    function startCreate() {
+        offer = { link: '', price: '', timer: '' };
+        document.getElementById('in-link').value = '';
+        document.getElementById('in-price').value = '';
+        document.getElementById('in-timer').value = '';
+        nav('v-step1');
+    }
+
+    function goStep2() {
+        const link = document.getElementById('in-link').value.trim();
+        if (!link) { tg && tg.showAlert ? tg.showAlert('Введите ссылку') : alert('Введите ссылку'); return; }
+        offer.link = link;
+        nav('v-step2');
+    }
+
+    function goStep3() {
+        const price = document.getElementById('in-price').value.trim();
+        if (!price || isNaN(price) || parseInt(price) <= 0) {
+            tg && tg.showAlert ? tg.showAlert('Цена — положительное число') : alert('Цена — положительное число');
+            return;
+        }
+        offer.price = String(parseInt(price));
+        nav('v-step3');
+    }
+
+    function submitOffer() {
+        const timer = document.getElementById('in-timer').value.trim().toLowerCase();
+        if (!/^\d+\s*[hmd]$/.test(timer)) {
+            tg && tg.showAlert ? tg.showAlert('Таймер: например 30m, 24h, 2d') : alert('Таймер: например 30m, 24h, 2d');
+            return;
+        }
+        offer.timer = timer.replace(/\s+/g, '');
+
+        if (!tg || !tg.sendData) {
+            alert('Откройте через Telegram');
+            return;
         }
 
-        function startCreateFlow() {
-            offerData = { link: '', price: '', timer: '' };
-            document.getElementById('input-link').value = '';
-            document.getElementById('input-price').value = '';
-            document.getElementById('input-timer').value = '';
-            nav('view-create-1');
-        }
+        try {
+            tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium');
+        } catch (e) {}
 
-        function goToStep2() {
-            const link = document.getElementById('input-link').value.trim();
-            if (!link || (!link.includes('t.me/') && !link.includes('telegram.me/'))) {
-                tg.showAlert('Введите корректную ссылку на NFT (например: t.me/nft/Name-123)');
-                return;
-            }
-            offerData.link = link;
-            nav('view-create-2');
-        }
+        tg.sendData(JSON.stringify({
+            link: offer.link,
+            price: offer.price,
+            timer: offer.timer
+        }));
 
-        function goToStep3() {
-            const price = document.getElementById('input-price').value.trim();
-            if (!price || isNaN(price) || parseInt(price) <= 0) {
-                tg.showAlert('Введите корректную цену в звёздах (число)');
-                return;
-            }
-            offerData.price = price;
-            nav('view-create-3');
-            
-            // ПОКАЗЫВАЕМ MAINBUTTON ДЛЯ ОТПРАВКИ ДАННЫХ
-            tg.MainButton.setText('✓ Создать оффер');
-            tg.MainButton.show();
-            tg.MainButton.onClick(submitOffer);
-        }
+        // Показываем экран успеха; код появится в сообщении от бота
+        document.getElementById('p-name').textContent = offer.link.split('/').pop() || 'Gift';
+        document.getElementById('p-price').textContent = offer.price;
+        document.getElementById('p-buyer').textContent = '@buyer';
+        document.getElementById('p-timer').textContent = offer.timer;
+        document.getElementById('p-code').textContent = '·····';
+        nav('v-done');
+    }
 
-        function submitOffer() {
-            const timerRaw = document.getElementById('input-timer').value.trim().toLowerCase();
-            
-            const match = timerRaw.match(/(\d+)\s*([hmd])/);
-            
-            if (!match) {
-                tg.showAlert('Неверный формат таймера. Используйте 30m, 24h или 2d');
-                return;
-            }
-            
-            const num = parseInt(match[1]);
-            const unit = match[2];
-            offerData.timer = num + unit;
+    function copyCode() {
+        const code = document.getElementById('p-code').textContent;
+        if (!code || code === '·····' || code === '------') return;
+        navigator.clipboard.writeText(code).then(() => {
+            try { tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch (e) {}
+            tg && tg.showAlert ? tg.showAlert('Код скопирован: ' + code) : alert('Код скопирован: ' + code);
+        });
+    }
 
-            tg.HapticFeedback.impactOccurred('medium');
-            
-            // Скрываем MainButton перед отправкой
-            tg.MainButton.hide();
+    function closeApp() {
+        try { tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch (e) {}
+        if (tg && tg.close) tg.close();
+    }
 
-            // ОТПРАВЛЯЕМ ДАННЫЕ БОТУ
-            const jsonData = JSON.stringify({
-                link: offerData.link,
-                price: offerData.price,
-                timer: offerData.timer
-            });
-            
-            tg.sendData(jsonData);
-        }
-
-        function copyCode() {
-            const code = document.getElementById('preview-code').textContent;
-            navigator.clipboard.writeText(code).then(() => {
-                tg.HapticFeedback.impactOccurred('light');
-                tg.showAlert('Код скопирован: ' + code);
-            });
-        }
-
-        function closeApp() {
-            tg.HapticFeedback.impactOccurred('light');
-            tg.close();
-        }
-    </script>
+    // Тема
+    if (tg) {
+        try {
+            tg.setHeaderColor && tg.setHeaderColor('#050a05');
+            tg.setBackgroundColor && tg.setBackgroundColor('#050a05');
+        } catch (e) {}
+    }
+</script>
 </body>
 </html>
